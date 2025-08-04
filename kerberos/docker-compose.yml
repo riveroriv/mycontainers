@@ -1,0 +1,19 @@
+version: "3"
+
+services:
+  kdc:
+    build: .
+    container_name: kerberos-kdc
+    hostname: kdc.example.com
+    ports:
+      - "88:88"
+      - "88:88/udp"
+      - "749:749"
+    networks:
+      kerberos_net:
+        aliases:
+          - kdc.example.com
+
+networks:
+  kerberos_net:
+    driver: bridge

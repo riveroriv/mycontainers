@@ -1,0 +1,64 @@
+services:
+  scylla-node1:
+    image: scylladb/scylla:2025.1
+    container_name: scylla-node1
+    hostname: scylla-node1
+    ports:
+      - 9100:9100 # Node Exporter
+      - 9180:9180 # Scylla Metrics
+      - 9042:9042 # Use this port for the Cassandra native protocol
+      - 9160:9160 # Use this port for the thrift protocol
+      - 7199:7199 # Use this port for JMX
+    networks:
+      vnet:
+
+    volumes:
+      - "./config/scylla.yaml:/etc/scylla/scylla.yaml"
+      - "./config/cassandra-rackdc.properties:/etc/scylla/cassandra-rackdc.properties"
+
+    command: --smp 1 --memory 512M --overprovisioned 1 --seeds=scylla-node1
+
+  scylla-node2:
+    image: scylladb/scylla:2025.1
+    container_name: scylla-node2
+    hostname: scylla-node2
+    ports:
+      - 9101:9100 # Node Exporter
+      - 9181:9180 # Scylla Metrics
+      - 9043:9042 # Use this port for the Cassandra native protocol
+      - 9161:9160 # Use this port for the thrift protocol
+      - 7200:7199 # Use this port for JMX
+    networks:
+      vnet:
+    command: --smp 1 --memory 512M --overprovisioned 1 --seeds=scylla-node1,scylla-node2
+
+    volumes:
+      - "./config/scylla.yaml:/etc/scylla/scylla.yaml"
+      - "./config/cassandra-rackdc.properties:/etc/scylla/cassandra-rackdc.properties"
+
+    depends_on:
+      - scylla-node1
+
+  scylla-node3:
+    image: scylladb/scylla:2025.1
+    container_name: scylla-node3
+    hostname: scylla-node3
+    ports:
+      - 9102:9100 # Node Exporter
+      - 9182:9180 # Scylla Metrics
+      - 9044:9042 # Use this port for the Cassandra native protocol
+      - 9162:9160 # Use this port for the thrift protocol
+      - 7201:7199 # Use this port for JMX
+    networks:
+      vnet:
+    command: --smp 1 --memory 512M --overprovisioned 1 --seeds=scylla-node1,scylla-node2
+    volumes:
+      - "./config/scylla.yaml:/etc/scylla/scylla.yaml"
+      - "./config/cassandra-rackdc.properties:/etc/scylla/cassandra-rackdc.properties"
+    depends_on:
+      - scylla-node1
+      - scylla-node2
+
+networks:
+  vnet:
+    driver: bridge

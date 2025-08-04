@@ -1,0 +1,15 @@
+services:
+  spark:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spark
+    volumes:
+      - ./app:/opt/workdir/app # Tu código JAR o fuente aquí
+    working_dir: /opt/workdir/app
+    entrypoint: ["/bin/bash"]
+    stdin_open: true
+    tty: true
+    environment:
+      SPARK_MASTER: "local[*]"
+      CASSANDRA_HOST: "192.168.0.181"

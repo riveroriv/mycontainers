@@ -1,0 +1,43 @@
+services:
+  zookeeper:
+    image: wurstmeister/zookeeper
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.6
+    container_name: kafka-k
+    ports:
+      - "9093:9093"
+    environment:
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: SASL_PLAINTEXT://172.25.32.1:9093
+      KAFKA_LISTENERS: SASL_PLAINTEXT://:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+      KAFKA_SASL_KERBEROS_SERVICE_NAME: kafka
+      KAFKA_SASL_ENABLED_MECHANISMS: GSSAPI
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: SASL_PLAINTEXT
+      KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: GSSAPI
+      KAFKA_AUTHORIZER_CLASS_NAME: "kafka.security.authorizer.AclAuthorizer"
+      KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: "true"
+      KAFKA_OPTS: "-Djava.security.auth.login.config=/etc/kafka/jaas.conf -Djava.security.krb5.conf=/etc/kafka/krb5.conf -Dsun.security.krb5.debug=true"
+      ZOOKEEPER_SASL_ENABLED: "FALSE"
+    volumes:
+      - ./jaas.conf:/etc/kafka/jaas.conf
+      - ./krb5.conf:/etc/kafka/krb5.conf
+      - ./kafka.keytab:/etc/kafka/secrets/kafka.keytab
+    links:
+      - zookeeper
+
+  # kafkaui:
+  #   image: provectuslabs/kafka-ui:latest
+  #   container_name: kafka-ui-k
+  #   ports:
+  #     - "8085:8080"
+  #   environment:
+  #     KAFKA_CLUSTERS_0_NAME: local
+  #     KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9093
+  #     KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+  #     DYNAMIC_CONFIG_ENABLED: "true"
